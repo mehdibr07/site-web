@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXORA - Marketplace Tunisienne Premium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Animations */
+    @keyframes bounce {0%,100%{transform:translateY(-20%);animation-timing-function:cubic-bezier(0.8,0,1,1);}50%{transform:translateY(0);animation-timing-function:cubic-bezier(0,0,0.2,1);}}
+    .animate-bounce {animation:bounce 1s infinite;}
+
+    /* Limite de texte */
+    .line-clamp-2 {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+    /* Boutons gradient hover */
+    .btn-gradient {background: linear-gradient(to right, #8b5cf6, #ec4899); transition: transform 0.3s, box-shadow 0.3s;}
+    .btn-gradient:hover {transform: translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+
+    /* Carte produit hover */
+    .card {transition: transform 0.3s, box-shadow 0.3s;}
+    .card:hover {transform: translateY(-5px); box-shadow:0 12px 25px rgba(0,0,0,0.2);}
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-white to-slate-100 min-h-screen font-sans">
+
+<!-- Variable admin -->
+<script>
+  const isAdmin = true; // false pour utilisateurs normaux
+</script>
+
+<!-- Navigation -->
+<nav class="fixed top-0 w-full z-50 bg-white shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div onclick="showSection('home')" class="flex items-center space-x-2 cursor-pointer">
+      <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+      </svg>
+      <span class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">LUXORA</span>
+    </div>
+
+    <div class="flex items-center space-x-4">
+      <button onclick="showSection('home')" class="text-slate-700 hover:text-purple-600 font-medium transition-colors">Accueil</button>
+      <button onclick="showSection('boutique')" class="text-slate-700 hover:text-purple-600 font-medium transition-colors">Boutique</button>
+      <button id="adminNavBtn" onclick="showSection('admin')" class="text-slate-700 hover:text-purple-600 font-medium hidden transition-colors">Nos Produits</button>
+      <button onclick="showSection('vendre')" class="text-slate-700 hover:text-purple-600 font-medium transition-colors">Vendre</button>
+      <button onclick="showSection('panier')" class="relative p-2 hover:bg-purple-50 rounded-full transition-all">
+        <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+        </svg>
+        <span id="cartCount" class="hidden absolute -top-1 -right-1 w-5 h-5 bg-purple-600 text-white text-xs rounded-full flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Section Accueil -->
+<div id="home" class="section pt-24 pb-16 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-600 via-pink-600 to-blue-600 p-12 mb-12 shadow-2xl">
+      <div class="relative z-10">
+        <h1 class="text-5xl md:text-7xl font-bold text-white mb-6">Bienvenue sur LUXORA</h1>
+        <p class="text-xl text-white/90 mb-8">Marketplace tunisienne premium. Achetez et vendez en toute sécurité.</p>
+        <button onclick="showSection('boutique')" class="px-8 py-4 btn-gradient text-white rounded-full font-bold animate-bounce">
+          Explorer la boutique
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all">
+        <div class="text-3xl font-bold text-slate-800" id="totalProducts">0</div>
+        <div class="text-sm text-slate-600">Produits</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all">
+        <div class="text-3xl font-bold text-slate-800" id="platformProducts">0</div>
+        <div class="text-sm text-slate-600">LUXORA</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all">
+        <div class="text-3xl font-bold text-slate-800" id="userProducts">0</div>
+        <div class="text-sm text-slate-600">Communauté</div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all">
+        <div class="text-3xl font-bold text-slate-800">100%</div>
+        <div class="text-sm text-slate-600">Satisfaction</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section Boutique -->
+<div id="boutique" class="section hidden pt-24 pb-16 px-4">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-4xl font-bold text-slate-800 mb-8">Tous les Produits</h2>
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    <div id="noProducts" class="hidden text-center py-20 bg-white rounded-3xl shadow-lg">
+      <h3 class="text-2xl font-bold text-slate-800 mb-4">Aucun produit disponible</h3>
+      <button onclick="showSection('admin')" class="px-6 py-3 btn-gradient text-white rounded-full font-bold">Ajouter un produit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Section Admin -->
+<div id="admin" class="section hidden pt-24 pb-16 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="bg-gradient-to-r from-purple-600 to-pink-600 rounded-3xl p-8 mb-8 text-white shadow-xl">
+      <h2 class="text-4xl font-bold">Gestion Produits LUXORA</h2>
+      <p class="text-white/90">Vos produits officiels de la plateforme</p>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-2xl p-8">
+      <h3 class="text-2xl font-bold text-slate-800 mb-6">Ajouter un Produit LUXORA</h3>
+      <div class="space-y-4">
+        <input type="text" id="adminName" placeholder="Nom du produit" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <input type="number" step="0.001" id="adminPrice" placeholder="Prix (TND)" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+            <p id="adminPriceClient" class="text-xs text-purple-600 font-semibold mt-1"></p>
+          </div>
+          <select id="adminCategory" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+            <option>Mode</option>
+            <option>Accessoires</option>
+            <option>Électronique</option>
+            <option>Beauté</option>
+            <option>Art</option>
+            <option>Cadeaux</option>
+            <option>Maison</option>
+            <option>Sport</option>
+          </select>
+        </div>
+        <textarea rows="3" id="adminDesc" placeholder="Description" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none resize-none"></textarea>
+        <input type="text" id="adminImage" placeholder="URL de l'image" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+        <button onclick="addPlatformProduct()" class="w-full py-4 btn-gradient text-white rounded-xl font-bold hover:shadow-2xl transition-all">Publier sur LUXORA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section Vendre -->
+<div id="vendre" class="section hidden pt-24 pb-16 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-12">
+      <h2 class="text-5xl font-bold text-slate-800 mb-4">Vendez sur LUXORA</h2>
+      <p class="text-xl text-slate-600">Commission de 10% sur chaque vente</p>
+    </div>
+    <div class="bg-white rounded-3xl shadow-2xl p-8">
+      <div class="space-y-6">
+        <input type="text" id="userName" placeholder="Nom du produit" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <input type="number" step="0.001" id="userPrice" placeholder="Votre prix (TND)" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+            <p class="text-xs text-slate-500 mt-1">Ce que vous recevrez</p>
+            <p id="userPriceClient" class="text-xs text-purple-600 font-semibold mt-1"></p>
+          </div>
+          <select id="userCategory" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+            <option>Mode</option>
+            <option>Accessoires</option>
+            <option>Électronique</option>
+            <option>Beauté</option>
+            <option>Art</option>
+            <option>Cadeaux</option>
+            <option>Maison</option>
+            <option>Sport</option>
+          </select>
+        </div>
+        <textarea rows="4" id="userDesc" placeholder="Description détaillée..." class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none resize-none"></textarea>
+        <input type="text" id="userImage" placeholder="URL de l'image" class="w-full px-5 py-3 border-2 border-slate-200 rounded-xl focus:border-purple-600 focus:outline-none">
+        <button onclick="addUserProduct()" class="w-full py-4 btn-gradient text-white rounded-xl font-bold text-lg hover:shadow-2xl transition-all">
+          Publier sur la marketplace
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section Panier -->
+<div id="panier" class="section hidden pt-24 pb-16 px-4">
+  <div class="max-w-4xl mx-auto">
+    <h2 class="text-4xl font-bold text-slate-800 mb-8">Mon Panier</h2>
+    <div id="cartItems"></div>
+    <div id="emptyCart" class="bg-white rounded-3xl shadow-xl p-16 text-center">
+      <p class="text-2xl font-semibold text-slate-800 mb-4">Votre panier est vide</p>
+      <button onclick="showSection('boutique')" class="px-8 py-4 btn-gradient text-white rounded-full font-semibold">
+        Découvrir les produits
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Afficher menu admin uniquement si isAdmin
+  if(isAdmin){ document.getElementById('adminNavBtn').classList.remove('hidden'); }
+
+  let platformProducts = [];
+  let userProducts = [];
+  let cart = [];
+
+  function showSection(section){
+    document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+    document.getElementById(section).classList.remove('hidden');
+    if(section==='boutique') renderProducts();
+    else if(section==='panier') renderCart();
+  }
+
+  function updateStats(){
+    const total = platformProducts.length + userProducts.length;
+    document.getElementById('totalProducts').textContent = total;
+    document.getElementById('platformProducts').textContent = platformProducts.length;
+    document.getElementById('userProducts').textContent = userProducts.length;
+  }
+
+  function addPlatformProduct(){
+    const name = document.getElementById('adminName').value;
+    const basePrice = parseFloat(document.getElementById('adminPrice').value);
+    const category = document.getElementById('adminCategory').value;
+    const description = document.getElementById('adminDesc').value;
+    const image = document.getElementById('adminImage').value || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500';
+    if(!name || !basePrice || !description){ alert('Veuillez remplir tous les champs'); return; }
+
+    const product = {id:Date.now(), name, basePrice, displayPrice:(basePrice*1.10).toFixed(3), category, description, image, seller:'LUXORA Officiel', isPlatform:true};
+    platformProducts.push(product);
+    alert('? Produit LUXORA publié !');
+
+    document.getElementById('adminName').value='';
+    document.getElementById('adminPrice').value='';
+    document.getElementById('adminDesc').value='';
+    document.getElementById('adminImage').value='';
+    document.getElementById('adminPriceClient').textContent='';
+    updateStats();
+  }
+
+  function addUserProduct(){
+    const name = document.getElementById('userName').value;
+    const basePrice = parseFloat(document.getElementById('userPrice').value);
+    const category = document.getElementById('userCategory').value;
+    const description = document.getElementById('userDesc').value;
+    const image = document.getElementById('userImage').value || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500';
+    if(!name || !basePrice || !description){ alert('Veuillez remplir tous les champs'); return; }
+
+    const product = {id:Date.now(), name, basePrice, displayPrice:(basePrice*1.10).toFixed(3), category, description, image, seller:'Vendeur Indépendant', isPlatform:false};
+    userProducts.push(product);
+    alert('? Produit publié !');
+
+    document.getElementById('userName').value='';
+    document.getElementById('userPrice').value='';
+    document.getElementById('userDesc').value='';
+    document.getElementById('userImage').value='';
+    document.getElementById('userPriceClient').textContent='';
+
+    updateStats();
+    showSection('boutique');
+  }
+
+  function renderProducts(){
+    const allProducts = [...platformProducts,...userProducts];
+    const grid = document.getElementById('productsGrid');
+    const noProducts = document.getElementById('noProducts');
+
+    if(allProducts.length===0){ grid.classList.add('hidden'); noProducts.classList.remove('hidden'); return; }
+
+    grid.classList.remove('hidden'); noProducts.classList.add('hidden');
+    grid.innerHTML = allProducts.map(p=>`
+      <div class="bg-white rounded-3xl overflow-hidden shadow-lg card">
+        <div class="relative h-64">
+          <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+          ${p.isPlatform?'<div class="absolute top-4 left-4 px-3 py-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold rounded-full">LUXORA</div>':''}
+        </div>
+        <div class="p-5">
+          <span class="text-xs font-bold text-purple-600 uppercase bg-purple-50 px-2 py-1 rounded">${p.category}</span>
+          <h3 class="text-lg font-bold text-slate-800 mt-2 mb-1">${p.name}</h3>
+          <p class="text-xs text-slate-500 mb-3 line-clamp-2">${p.description}</p>
+          <div class="flex items-center justify-between">
+            <span class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">${p.displayPrice} TND</span>
+            <button onclick="addToCart(${p.id})" class="px-4 py-2 btn-gradient text-white rounded-full font-bold hover:shadow-xl">Ajouter</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addToCart(id){
+    const allProducts = [...platformProducts,...userProducts];
+    const product = allProducts.find(p=>p.id===id);
+    if(product){ cart.push(product); updateCartCount(); alert('? Produit ajouté au panier'); }
+  }
+
+  function updateCartCount(){
+    const count = document.getElementById('cartCount');
+    if(cart.length>0){ count.textContent=cart.length; count.classList.remove('hidden'); }
+    else count.classList.add('hidden');
+  }
+
+  function renderCart(){
+    const container = document.getElementById('cartItems');
+    const empty = document.getElementById('emptyCart');
+    if(cart.length===0){ container.innerHTML=''; empty.classList.remove('hidden'); return; }
+    empty.classList.add('hidden');
+    const total = cart.reduce((sum,item)=>sum+parseFloat(item.displayPrice),0);
+    container.innerHTML = cart.map((item,i)=>`
+      <div class="bg-white rounded-2xl shadow-lg p-6 flex items-center gap-4 mb-4">
+        <img src="${item.image}" alt="${item.name}" class="w-24 h-24 object-cover rounded-xl">
+        <div class="flex-1">
+          <h3 class="text-xl font-bold text-slate-800">${item.name}</h3>
+          <p class="text-sm text-slate-600">${item.seller}</p>
+        </div>
+        <div class="text-2xl font-bold text-slate-800">${item.displayPrice} TND</div>
+        <button onclick="removeFromCart(${i})" class="p-2 hover:bg-red-50 rounded-full">
+          <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>`).join('')+`
+      <div class="bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl shadow-2xl p-8 text-white">
+        <div class="flex justify-between items-center mb-6">
+          <span class="text-2xl font-semibold">Total</span>
+          <span class="text-4xl font-bold">${total.toFixed(3)} TND</span>
+        </div>
+        <button onclick="checkout()" class="w-full py-4 bg-white text-purple-600 rounded-xl font-bold text-lg hover:scale-105 transition-all">Procéder au paiement</button>
+      </div>`;
+  }
+
+  function removeFromCart(index){ cart.splice(index,1); updateCartCount(); renderCart(); }
+  function checkout(){ alert('?? Commande confirmée ! Total: '+cart.reduce((sum,item)=>sum+parseFloat(item.displayPrice),0).toFixed(3)+' TND'); cart=[]; updateCartCount(); renderCart(); showSection('home'); }
+
+  document.getElementById('adminPrice').addEventListener('input',function(){
+    const price=parseFloat(this.value); if(price) document.getElementById('adminPriceClient').textContent='Prix client: '+(price*1.10).toFixed(3)+' TND';
+  });
+
+  document.getElementById('userPrice').addEventListener('input',function(){
+    const price=parseFloat(this.value); if(price) document.getElementById('userPriceClient').textContent='Prix client: '+(price*1.10).toFixed(3)+' TND';
+  });
+
+  updateStats();
+</script>
+</body>
+</html>
